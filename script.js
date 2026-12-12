@@ -401,18 +401,23 @@ function initThemeToggle() {
   const root = document.documentElement;
   const toggle = document.getElementById('themeToggle');
   
-  function currentTheme() { 
-    return localStorage.getItem('theme-pref') || 'dark'; 
+  function currentTheme() {
+    try {
+      const saved = localStorage.getItem('theme-pref');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {}
+    return root.getAttribute('data-theme') || 'dark';
   }
 
   function applyTheme(theme) { 
     root.setAttribute('data-theme', theme); 
-    localStorage.setItem('theme-pref', theme);
+    try { localStorage.setItem('theme-pref', theme); } catch {}
     updateThemeIcon(theme);
   }
 
   function updateThemeIcon(theme) {
     if (!toggle) return;
+    toggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     
     const iconContainer = toggle.querySelector('.theme-toggle__icon');
     if (!iconContainer) return;
@@ -422,11 +427,10 @@ function initThemeToggle() {
     
     if (sunIcon && moonIcon) {
       if (theme === 'dark') {
-        // Dark mode: show sun icon (to switch to light)
+        // The icon reflects the active theme.
         sunIcon.style.display = 'none';
         moonIcon.style.display = 'block';
       } else {
-        // Light mode: show moon icon (to switch to dark)
         sunIcon.style.display = 'block';
         moonIcon.style.display = 'none';
       }
@@ -456,12 +460,26 @@ function initNavToggle() {
   const navToggle = document.querySelector('.nav__toggle');
   const navMenu = document.getElementById('nav-menu');
 
-  if (navToggle && navMenu) {
-    navToggle.addEventListener('click', () => {
-      const open = navMenu.classList.toggle('is-open');
-      navToggle.setAttribute('aria-expanded', open);
-    });
+  if (!navToggle || !navMenu) return;
+  const nav = navToggle.closest('.nav');
+
+  function setOpen(open) {
+    navMenu.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
   }
+
+  navToggle.addEventListener('click', () => setOpen(!navMenu.classList.contains('is-open')));
+  navMenu.addEventListener('click', event => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (navMenu.classList.contains('is-open') && !nav.contains(event.target)) setOpen(false);
+  });
+  nav.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !navMenu.classList.contains('is-open')) return;
+    setOpen(false);
+    navToggle.focus();
+  });
 }
 
 /* =========================================

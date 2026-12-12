@@ -2,7 +2,7 @@
 
 Personal portfolio website.
 
-🌐 **Live:** [phyoarkarsoe178662.github.io](https://arkar-soe.github.io/Personal-WEB/)
+🌐 **Live:** [arkar-soe.github.io/personal-web](https://arkar-soe.github.io/personal-web/)
 
 ## Contact
 
